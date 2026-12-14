@@ -205,12 +205,17 @@ Everything below lives under **Configure** on the integration:
   browser or phone already handles H.265, turn it off to save CPU. The bundled
   card shows its own MJPEG and never needs this.
 - **Verification codes** — only matters for cameras with *video encryption*
-  enabled. Type the six-letter code from the camera's label; it decrypts the
-  stream inside Home Assistant and is never sent to a browser.
+  enabled. For those the integration uses the camera's own key, fetched from the
+  EZVIZ cloud the same way the app does; the code you type here (the six-letter
+  code from the camera's label) is a fallback for an account or camera the cloud
+  will not hand it out for. Either way it decrypts the stream inside Home
+  Assistant and is never sent to a browser.
 - **Maximum stream duration** — how long one battery-camera live stream may run
   before the integration stops it, in seconds (default **300**; `0` removes the
   cap). This is the safety net that keeps a battery camera from being left
-  streaming, whatever a client does.
+  streaming, whatever a client does. When it fires, new opens are refused for a
+  short while, so a client that reconnects at once (Home Assistant's stream
+  worker, a browser) does not wake the camera straight back up.
 - **Release the camera after** — how long the cloud stream is held open after the
   last viewer leaves, in seconds (default **10**; `0` releases it at once). A
   short hold means a quick re-play does not wake the camera again.
@@ -523,9 +528,9 @@ recording is also readable from the **Media** browser under `ezviz_rtsp`.
   other live view.
 - **Time zone.** The SD index is in the camera's local time. The integration
   reads it in Home Assistant's time zone, so the two should match.
-- **Encrypted cameras.** A camera with video encryption on needs its
-  verification code under **Configure → Verification codes**, as for the live
-  view; the recording is decrypted with it.
+- **Encrypted cameras.** A camera with video encryption on is decrypted with the
+  camera's own key, fetched from the cloud as for the live view; the code under
+  **Configure → Verification codes** is the fallback.
 
 ---
 
@@ -570,6 +575,7 @@ These models have been tested end to end:
 | Model | What it is | What was checked |
 |---|---|---|
 | **DP2** | battery video doorbell | Live view at **2048×1296** (H.265 + AAC) through the cloud relay. Verified by the maintainer while building this. |
+| **DP2C** (CS-DP2C) | battery peephole door viewer | Live view in the card, alarm pictures (no more *"Invalid password"*), and the camera going back to sleep after the maximum stream duration instead of reopening every 5 minutes. Tested by **[diegoglobe](https://github.com/diegoglobe)** on `2.2.2-beta1`. See [#5](https://github.com/tarasifua/ezviz_rtsp/issues/5). |
 | **CB3** | battery camera with solar panel | Live view at **1920×1080** through the cloud relay, and on-demand snapshots (`capture_picture`, 1920×1080) in about **2–5 s**. Tested by **[Riaz Shaik (@riazshaikgp)](https://github.com/riazshaikgp)** on a setup with **eight CB3s**. See [PR #1](https://github.com/tarasifua/ezviz_rtsp/pull/1). |
 | **BC1C** | battery camera | Reported as working with this integration. |
 | **CP1** | indoor pan/tilt camera | Reported as working with this integration. |
@@ -612,7 +618,9 @@ belongs to.
 <summary>A stored code garbles the picture</summary>
 
 A verification code is only applied to cameras that actually encrypt video.
-Re-check it under **Configure → Verification codes**.
+Encrypted cameras use the key the EZVIZ cloud holds (the one the app uses); the
+code under **Configure → Verification codes** is the fallback for when the cloud
+will not give it up, so re-check it there if a picture is garbled.
 
 </details>
 

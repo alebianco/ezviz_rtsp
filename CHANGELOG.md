@@ -3,6 +3,20 @@
 All notable changes to **Ezviz Cloud with Video** (`ezviz_rtsp`) are listed here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [2.2.2] — 2026-12-14
+
+### Fixed
+- Encrypted cameras are now decrypted with the camera's own key, fetched from
+  the EZVIZ cloud (`get_cam_key`), with the verification code under
+  **Configure → Verification codes** as a fallback (#5). A code that was not the
+  camera's key silently garbled every frame, so the stream could report
+  "streaming (hevc, decrypted)" while the card showed nothing.
+- A battery camera no longer reopens its live session right after the maximum
+  stream duration; new opens are refused for a short cooldown, so the camera
+  can go back to sleep (#5).
+- Camera confirmed working: added the DP2C peephole (CS-DP2C) to the README,
+  tested by diegoglobe on `2.2.2-beta1`.
+
 ## [2.2.1] — 2026-12-05
 
 ### Fixed
