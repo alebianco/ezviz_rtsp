@@ -575,6 +575,7 @@ These models have been tested end to end:
 | Model | What it is | What was checked |
 |---|---|---|
 | **DP2** | battery video doorbell | Live view at **2048×1296** (H.265 + AAC) through the cloud relay. Verified by the maintainer while building this. |
+| **DP2C** (CS-DP2C) | battery peephole door viewer | Live view in the card, alarm pictures (no more *"Invalid password"*), and the camera going back to sleep after the maximum stream duration instead of reopening every 5 minutes. Tested by **[diegoglobe](https://github.com/diegoglobe)** on `2.2.2-beta1`. See [#5](https://github.com/tarasifua/ezviz_rtsp/issues/5). |
 | **CB3** | battery camera with solar panel | Live view at **1920×1080** through the cloud relay, and on-demand snapshots (`capture_picture`, 1920×1080) in about **2–5 s**. Tested by **[Riaz Shaik (@riazshaikgp)](https://github.com/riazshaikgp)** on a setup with **eight CB3s**. See [PR #1](https://github.com/tarasifua/ezviz_rtsp/pull/1). |
 | **BC1C** | battery camera | Reported as working with this integration. |
 | **CP1** | indoor pan/tilt camera | Reported as working with this integration. |
